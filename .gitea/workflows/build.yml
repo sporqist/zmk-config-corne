@@ -14,7 +14,8 @@ jobs:
           apt-get update;
           apt-get install --yes --no-install-recommends \
             nodejs \
-            zstd
+            zstd \
+            zip
 
       - name: Checkout
         uses: actions/checkout@v3
