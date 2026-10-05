@@ -10,8 +10,9 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     container:
-      # Zephyr 3.5 toolchain, matching ZMK v0.3 (":stable" is Zephyr 4.1 now)
-      image: zmkfirmware/zmk-build-arm:3.5-branch
+      # Zephyr 3.5 toolchain, matching ZMK v0.3 (":stable" is Zephyr 4.1 now).
+      # Pinned by digest; bump deliberately.
+      image: zmkfirmware/zmk-build-arm:3.5-branch@sha256:840526f03c19c286b614d5cb97b11242ae19e468fc2ef2f095f6cf0465fa1c5b
     steps:
       - name: Install dependencies for JS actions
         run: |
