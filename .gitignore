@@ -1,0 +1,8 @@
+build/
+.west/
+zmk/
+zephyr/
+modules/
+bootloader/
+tools/
+*.uf2

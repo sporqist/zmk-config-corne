@@ -1,11 +1,14 @@
 manifest:
+  defaults:
+    # Pinned to a ZMK release. main is on Zephyr 4.1 and renames the board to
+    # nice_nano//zmk; switch build.yaml when moving to v0.4.
+    revision: v0.3
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
       import: app/west.yml
   self:
     path: config

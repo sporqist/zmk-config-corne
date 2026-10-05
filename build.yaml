@@ -1,0 +1,11 @@
+# Build matrix, read by the GitHub workflow (zmk build-user-config).
+# The Gitea workflow mirrors this list in its TARGETS variable.
+---
+include:
+  - board: nice_nano_v2
+    shield: corne_left
+  - board: nice_nano_v2
+    shield: corne_right
+  # Flash to both halves to wipe bonds and stored settings.
+  - board: nice_nano_v2
+    shield: settings_reset
