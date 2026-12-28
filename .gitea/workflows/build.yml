@@ -4,6 +4,10 @@ on: [push, pull_request, workflow_dispatch]
 env:
   # Keep in sync with build.yaml. Format: board:shield
   TARGETS: nice_nano_v2:corne_left nice_nano_v2:corne_right nice_nano_v2:settings_reset
+  # The JS actions below need Node 24; the image's Ubuntu only packages Node 18.
+  # Checksum from https://nodejs.org/dist/<version>/SHASUMS256.txt
+  NODE_VERSION: v24.24.0
+  NODE_SHA256: e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
 
 jobs:
   build:
@@ -17,13 +21,17 @@ jobs:
       - name: Install dependencies for JS actions
         run: |
           apt-get update
-          apt-get install --yes --no-install-recommends nodejs zstd
+          apt-get install --yes --no-install-recommends ca-certificates wget xz-utils zstd
+          wget -q "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-x64.tar.xz" -O /tmp/node.tar.xz
+          echo "$NODE_SHA256  /tmp/node.tar.xz" | sha256sum --check
+          tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1
+          node --version
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Cache west modules
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         continue-on-error: true
         timeout-minutes: 5
         with:
@@ -59,8 +67,8 @@ jobs:
           done
 
       - name: Upload firmware
-        # Gitea's artifact API does not support upload-artifact v4
-        uses: actions/upload-artifact@v3
+        # v4 and newer need Gitea runner 3.0.0 or newer
+        uses: actions/upload-artifact@v7
         with:
           name: firmware
           path: artifacts/*.uf2
