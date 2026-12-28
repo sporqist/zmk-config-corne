@@ -36,33 +36,41 @@ jobs:
         timeout-minutes: 5
         with:
           path: |
-            modules/
-            tools/
-            zephyr/
-            bootloader/
-            zmk/
+            west/modules/
+            west/tools/
+            west/zephyr/
+            west/bootloader/
+            west/zmk/
           key: zephyr-modules-${{ hashFiles('config/west.yml') }}
 
       - name: West init
-        run: west init -l config
+        # In its own folder: Zephyr would land in this repo's zephyr/ otherwise.
+        run: |
+          mkdir -p west
+          cp -R config west/config
+          west init -l west/config
 
       - name: West update
+        working-directory: west
         run: west update --fetch-opt=--filter=tree:0
 
       - name: West Zephyr export
+        working-directory: west
         run: west zephyr-export
 
       - name: West build
+        working-directory: west
         run: |
-          mkdir -p artifacts
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
           for target in $TARGETS; do
             board=${target%%:*}
             shield=${target#*:}
             echo "::group::$shield - $board"
             west build --pristine -s zmk/app -d "build/$shield" -b "$board" -- \
-              -DSHIELD="$shield" -DZMK_CONFIG="$GITHUB_WORKSPACE/config"
+              -DSHIELD="$shield" -DZMK_CONFIG="$GITHUB_WORKSPACE/config" \
+              -DZMK_EXTRA_MODULES="$GITHUB_WORKSPACE"
             grep -v -e '^#' -e '^$' "build/$shield/zephyr/.config" | grep '^CONFIG_ZMK' || true
-            cp "build/$shield/zephyr/zmk.uf2" "artifacts/$shield-$board-zmk.uf2"
+            cp "build/$shield/zephyr/zmk.uf2" "$GITHUB_WORKSPACE/artifacts/$shield-$board-zmk.uf2"
             echo "::endgroup::"
           done
 

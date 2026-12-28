@@ -1,7 +1,9 @@
 build/
 .west/
 zmk/
-zephyr/
+zephyr/*
+!zephyr/module.yml
+west/
 modules/
 bootloader/
 tools/

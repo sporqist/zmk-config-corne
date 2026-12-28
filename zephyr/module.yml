@@ -1,0 +1,4 @@
+# Makes this repo a ZMK module, so the code in src/ is built into the firmware.
+name: zmk-config-corne
+build:
+  cmake: .
